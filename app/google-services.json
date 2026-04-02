@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "871969131963",
+    "project_id": "licensebridge-a8a8f",
+    "storage_bucket": "licensebridge-a8a8f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:871969131963:android:45618c9e5f60448fe0c89e",
+        "android_client_info": {
+          "package_name": "com.example.licensebridge"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAA3U8xn5NBAEMjfMPGemdXoO5UP1DJLhM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
