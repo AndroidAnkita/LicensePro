@@ -11,7 +11,7 @@
    <com.google.android.material.appbar.MaterialToolbar
        android:layout_width="match_parent"
        android:id="@+id/toolbar"
-       android:background="#1E88E5"
+       android:background="@color/green"
        app:title="License Requests"
        app:titleTextColor="@color/white"
        app:layout_constraintTop_toTopOf="parent"

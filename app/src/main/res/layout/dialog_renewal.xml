@@ -19,13 +19,14 @@
             android:text="Select Renewal Duration"
             android:textSize="20sp"
             android:textStyle="bold"
-            android:textColor="#1E88E5"
+            android:textColor="@color/black"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"/>
 
         <Button
             android:id="@+id/btn1"
             android:text="1 Days"
+            android:textColor="@color/green"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:layout_marginTop="16dp"
             android:layout_width="match_parent"
@@ -34,6 +35,7 @@
         <Button
             android:id="@+id/btn30"
             android:text="30 Days"
+            android:textColor="@color/green"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:layout_marginTop="16dp"
             android:layout_width="match_parent"
@@ -42,6 +44,7 @@
         <Button
             android:id="@+id/btn60"
             android:text="60 Days"
+            android:textColor="@color/green"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:layout_marginTop="10dp"
             android:layout_width="match_parent"
@@ -50,6 +53,7 @@
         <Button
             android:id="@+id/btn90"
             android:text="90 Days"
+            android:textColor="@color/green"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:layout_marginTop="10dp"
             android:layout_width="match_parent"
@@ -58,6 +62,7 @@
         <Button
             android:id="@+id/btn120"
             android:text="120 Days"
+            android:textColor="@color/green"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:layout_marginTop="10dp"
             android:layout_width="match_parent"

@@ -11,8 +11,13 @@ import android.view.ViewGroup;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
 import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.PopupMenu;
 import android.widget.TextView;
+import android.widget.Toast;
+
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -39,6 +44,7 @@ public class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.ViewHold
     ArrayList<LicenseRequest>requestArrayList;
     DatabaseReference reference;
 
+
     public RequestAdapter(Context context,ArrayList<String>userId,ArrayList<LicenseRequest>requestArrayList,DatabaseReference reference){
         this.context=context;
         this.userId=userId;
@@ -55,7 +61,7 @@ public class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.ViewHold
 
     @Override
     public void onBindViewHolder(@NonNull RequestAdapter.ViewHolder holder, int position) {
-        String userIds = userId.get(position);
+        String  userIds = userId.get(position);
         LicenseRequest request = requestArrayList.get(position);
         holder.txtName.setText(request.name);
         holder.txtMobile.setText(request.mobile);
@@ -70,6 +76,18 @@ public class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.ViewHold
             holder.txtStatusDays.setTextColor(Color.parseColor("#2E7D32"));
             holder.itemView.setOnClickListener(v -> openDetailPage(userIds, request));
         }
+
+      /*  holder.imgdelete.setOnClickListener( v -> {
+             userIds=userId.get(position);
+
+            DatabaseReference databaseReference=FirebaseDatabase.getInstance().getReference();
+            databaseReference.child("license_requests")
+                    .child(userIds).removeValue();
+            requestArrayList.remove(position);
+            userId.remove(position);
+            notifyItemRemoved(position);
+        });*/
+
     }
 
     private void showDialog(String userId) {
@@ -93,22 +111,25 @@ public class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.ViewHold
             if (v.getId() == R.id.btn60) days = 60;
             if (v.getId() == R.id.btn90) days = 90;
             if (v.getId() == R.id.btn120) days = 120;
-            String expiryDate=getExpiryDate(days);
-            HashMap<String, Object> map = new HashMap<>();
-            map.put("status", "approved");
-            map.put("response_days", days);
-            map.put("expiry_date",expiryDate);
-            reference.child(userId).updateChildren(map);
-            //Push history
-            String currentDate=new SimpleDateFormat("dd-MM-yyyy", Locale.getDefault()).format(new Date());
-            HashMap<String,Object>historyMap=new HashMap<>();
-            historyMap.put("days",(long)days);
-            historyMap.put("date",currentDate);
-            FirebaseDatabase.getInstance().getReference("license_history")
-                            .child(userId)
-                                    .push()
-                                            .setValue(historyMap);
             dialog.dismiss();
+            showFirmwareDialog(userId,days);
+
+//            String expiryDate=getExpiryDate(days);
+//            HashMap<String, Object> map = new HashMap<>();
+//            map.put("status", "approved");
+//            map.put("response_days", days);
+//            map.put("expiry_date",expiryDate);
+//            reference.child(userId).updateChildren(map);
+//            //Push history
+//            String currentDate=new SimpleDateFormat("dd-MM-yyyy", Locale.getDefault()).format(new Date());
+//            HashMap<String,Object>historyMap=new HashMap<>();
+//            historyMap.put("days",(long)days);
+//            historyMap.put("date",currentDate);
+//            FirebaseDatabase.getInstance().getReference("license_history")
+//                    .child(userId)
+//                    .push()
+//                    .setValue(historyMap);
+//            dialog.dismiss();
         };
 
         btn30.setOnClickListener(listener);
@@ -116,6 +137,66 @@ public class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.ViewHold
         btn60.setOnClickListener(listener);
         btn90.setOnClickListener(listener);
         btn120.setOnClickListener(listener);
+
+        dialog.show();
+    }
+
+    private void showFirmwareDialog(String userId, int days) {
+        Dialog dialog=new Dialog(context);
+        dialog.setContentView(R.layout.dialog_firmware);
+        dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        dialog.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
+        CheckBox cb1=dialog.findViewById(R.id.f1);
+        CheckBox cb2=dialog.findViewById(R.id.f2);
+        CheckBox cb3=dialog.findViewById(R.id.f3);
+        CheckBox cb4=dialog.findViewById(R.id.f4);
+        CheckBox cb5=dialog.findViewById(R.id.f5);
+        CheckBox cb6=dialog.findViewById(R.id.f6);
+        CheckBox cb7=dialog.findViewById(R.id.f7);
+        Button btnconfirm=dialog.findViewById(R.id.btnConfirm);
+
+        btnconfirm.setOnClickListener( v -> {
+            ArrayList<String>selectedfirmware=new ArrayList<>();
+
+            if(cb1.isChecked())
+                selectedfirmware.add("CB_Apogee_4");
+            if(cb2.isChecked())
+                selectedfirmware.add("LC_Receiver_V2.1");
+            if(cb3.isChecked())
+                selectedfirmware.add("LC_Controlbox_V2.1");
+            if(cb4.isChecked())
+                selectedfirmware.add("Controlbox_V2.4");
+            if(cb5.isChecked())
+                selectedfirmware.add("Receiver_3.4");
+            if(cb6.isChecked())
+                selectedfirmware.add("TSI_FW");
+            if(cb7.isChecked())
+                selectedfirmware.add("AIPL_5");
+
+            if(selectedfirmware.isEmpty()){
+                Toast.makeText(context, "Please select firmware", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            String expiryDate=getExpiryDate(days);
+            HashMap<String, Object> map = new HashMap<>();
+            map.put("status","approved");
+            map.put("response_days",days);
+            map.put("expiry_date",expiryDate);
+            map.put("firmware",selectedfirmware);
+            reference.child(userId).updateChildren(map);
+            //Push history
+            String currentDate=new SimpleDateFormat("dd-MM-yyyy", Locale.getDefault()).format(new Date());
+            HashMap<String,Object>historyMap=new HashMap<>();
+            historyMap.put("days",(long)days);
+            historyMap.put("date",currentDate);
+            historyMap.put("firmware",selectedfirmware);
+            FirebaseDatabase.getInstance().getReference("license_history")
+                    .child(userId)
+                    .push()
+                    .setValue(historyMap);
+            dialog.dismiss();
+        });
 
         dialog.show();
     }
@@ -135,7 +216,7 @@ public class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.ViewHold
         LinearLayout lnbutton = dialog.findViewById(R.id.lnbutton);
         RecyclerView historyRecycler = dialog.findViewById(R.id.historyRecycler);
         ArrayList<LicenseHistory> historyList = new ArrayList<>();
-        HistoryAdapter historyAdapter = new HistoryAdapter(context, historyList);
+        HistoryAdapter historyAdapter = new HistoryAdapter(context, historyList,userId);
         historyRecycler.setLayoutManager(new LinearLayoutManager(context));
         historyRecycler.setAdapter(historyAdapter);
         txtName.setText(request.name);
@@ -143,8 +224,19 @@ public class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.ViewHold
         if("approved".equals(request.status))
         {
             lnbutton.setVisibility(View.GONE);
-            String expiryDate=getExpiryDate(request.response_days);
-            txtexpirydate.setText("Expiry Date:- "+expiryDate);
+            txtexpirydate.setText("Expiry Date:- "+request.expiry_date);
+            try{
+                SimpleDateFormat sdf =new SimpleDateFormat("dd-MM-yyyy",Locale.getDefault());
+                Date expiryDate=sdf.parse(request.expiry_date);
+                Date currentdate = new Date();
+                if(expiryDate.getTime() <=currentdate.getTime()){
+                    txtexpirydate.setTextColor(Color.RED);
+                }else {
+                    txtexpirydate.setTextColor(Color.parseColor("#2E7D32"));
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
         }else {
             lnbutton.setVisibility(View.VISIBLE);
         }
@@ -162,12 +254,13 @@ public class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.ViewHold
         historyRef.addListenerForSingleValueEvent(
                 new ValueEventListener() {
                     @Override
-                    public void onDataChange(DataSnapshot snapshot) {
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
                         historyList.clear();
                         for (DataSnapshot data : snapshot.getChildren()) {
                             LicenseHistory history =
                                     data.getValue(LicenseHistory.class);
                             if (history != null) {
+                                history.key=data.getKey();
                                 historyList.add(history);
                             }
                             Log.d("HISTORY_ITEM", "Days: " + history.days + " Date: " + history.date);
@@ -177,7 +270,7 @@ public class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.ViewHold
                         historyAdapter.notifyDataSetChanged();
                     }
                     @Override
-                    public void onCancelled(DatabaseError error) {}
+                    public void onCancelled(@NonNull DatabaseError error) {}
                 });
         dialog.show();
         dialog.getWindow().getAttributes().windowAnimations=android.R.style.Animation_Dialog;
@@ -190,17 +283,18 @@ public class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.ViewHold
 
     public static class  ViewHolder extends RecyclerView.ViewHolder{
         TextView txtName, txtMobile,txtStatusDays;
+        ImageView imgdelete;
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             txtName = itemView.findViewById(R.id.txtName);
             txtMobile = itemView.findViewById(R.id.txtMobile);
             txtStatusDays = itemView.findViewById(R.id.txtStatusDays);
+            imgdelete = itemView.findViewById(R.id.imgdelete);
 
-        }
+             }
         }
 
         private String getExpiryDate(int days){
-
             Calendar calendar=Calendar.getInstance();
             calendar.add(Calendar.DAY_OF_YEAR,days);
 

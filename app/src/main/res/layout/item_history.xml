@@ -1,10 +1,14 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-             android:layout_width="match_parent"
-             android:layout_height="wrap_content">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_margin="6dp"
+    android:orientation="vertical"
+    android:background="@drawable/bg_history_item"
+    android:padding="10dp">
+
+
     <LinearLayout
-        android:padding="8dp"
         android:orientation="horizontal"
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
@@ -13,18 +17,52 @@
             android:id="@+id/txtDays"
             android:textSize="14sp"
             android:textStyle="bold"
-            android:textColor="#2E7D32"
+            android:textColor="#4CAF50"
             android:layout_width="0dp"
             android:layout_weight="1"
             android:layout_height="wrap_content"/>
 
         <TextView
             android:id="@+id/txtDate"
-            android:textSize="14sp"
-            android:textColor="#555"
+            android:textSize="13sp"
+            android:textColor="#777"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"/>
 
+<!--        <ImageView-->
+<!--            android:id="@+id/imgdeleteHistory"-->
+<!--            android:layout_width="20dp"-->
+<!--            android:src="@drawable/outline_delete_24"-->
+<!--            android:layout_height="20dp"/>-->
+
     </LinearLayout>
+
+
+    <TextView
+        android:id="@+id/txtFirmwareToggle"
+        android:text="Firmware ▼"
+        android:textColor="@color/black"
+        android:textStyle="bold"
+        android:textSize="13sp"
+        android:layout_marginTop="6dp"
+        android:drawablePadding="4dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+
+    <!-- Hidden Container -->
+    <com.google.android.flexbox.FlexboxLayout
+        android:id="@+id/firmwareContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        app:flexWrap="wrap"/>
+
+
+
+    <!--    <View-->
+    <!--        android:layout_marginTop="2dp"-->
+    <!--        android:background="#AF000000"-->
+    <!--        android:layout_width="match_parent"-->
+    <!--        android:layout_height="0.5dp"/>-->
 
 </LinearLayout>
