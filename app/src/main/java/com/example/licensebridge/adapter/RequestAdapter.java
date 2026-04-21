@@ -1,5 +1,6 @@
 package com.example.licensebridge.adapter;
 
+import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.Context;
@@ -67,29 +68,74 @@ public class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.ViewHold
         holder.txtMobile.setText(request.mobile);
         //holder.itemView.setOnClickListener(v -> showDialog(userIds));
       //  holder.txtDays.setText("Days: " + request.response_days);
-        if ("pending".equals(request.status)) {
+        if("cancelled".equals(request.status)){
+            holder.txtStatusDays.setText("Request - Cancelled");
+            holder.txtStatusDays.setTextColor(Color.parseColor("#D32F2F"));
+            holder.itemView.setOnClickListener(v -> openDetailPage(userIds, request));
+        }
+        else if ("pending".equals(request.status)) {
             holder.txtStatusDays.setText("Request - Pending");
             holder.txtStatusDays.setTextColor(Color.parseColor("#D32F2F"));
             holder.itemView.setOnClickListener(v -> openDetailPage(userIds, request));
         } else {
-           holder.txtStatusDays.setText("Approved (" + request.response_days + " Days)");
+            holder.txtStatusDays.setText("Approved (" + request.response_days + " Days)");
             holder.txtStatusDays.setTextColor(Color.parseColor("#2E7D32"));
             holder.itemView.setOnClickListener(v -> openDetailPage(userIds, request));
         }
 
-      /*  holder.imgdelete.setOnClickListener( v -> {
-             userIds=userId.get(position);
-
-            DatabaseReference databaseReference=FirebaseDatabase.getInstance().getReference();
-            databaseReference.child("license_requests")
-                    .child(userIds).removeValue();
-            requestArrayList.remove(position);
-            userId.remove(position);
-            notifyItemRemoved(position);
-        });*/
+        holder.imgdeleterequest.setOnClickListener(v -> {
+            showDeleteDialog(userIds,position);
+        });
 
     }
 
+    private void showDeleteDialog(String userId, int position) {
+
+        Dialog dialog = new Dialog(context);
+        dialog.setContentView(R.layout.dialog_delete_confirm);
+
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+            dialog.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
+            dialog.getWindow().setDimAmount(0.6f);
+        }
+
+        CheckBox checkConfirm = dialog.findViewById(R.id.checkConfirm);
+        Button btnYes = dialog.findViewById(R.id.btnYes);
+        Button btnNo = dialog.findViewById(R.id.btnNo);
+        btnYes.setVisibility(View.GONE);
+
+        // Checkbox logic
+        checkConfirm.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (isChecked) {
+                btnYes.setVisibility(View.VISIBLE);
+            } else {
+                btnYes.setVisibility(View.GONE);
+            }
+        });
+
+        // NO button → close dialog
+        btnNo.setOnClickListener(v -> dialog.dismiss());
+
+        // YES button → delete
+        btnYes.setOnClickListener(v -> {
+            reference.child(userId).removeValue()
+                    .addOnSuccessListener(unused -> {
+                        if (position >= 0 && position < requestArrayList.size()) {
+                            requestArrayList.remove(position);
+                            this.userId.remove(position);
+                            notifyItemRemoved(position);
+                        }
+                        Toast.makeText(context, "Deleted Successfully", Toast.LENGTH_SHORT).show();
+                        dialog.dismiss();
+                    })
+                    .addOnFailureListener(e -> {
+                        //  Toast.makeText(context, "Delete Failed", Toast.LENGTH_SHORT).show();
+                    });
+        });
+
+        dialog.show();
+    }
     private void showDialog(String userId) {
         Dialog dialog = new Dialog(context);
         dialog.setContentView(R.layout.dialog_renewal);
@@ -104,6 +150,7 @@ public class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.ViewHold
         Animation animation = AnimationUtils.loadAnimation(context, R.anim.dialog_scal);
         dialogView.startAnimation(animation);
 
+
         View.OnClickListener listener = v -> {
             int days = 0;
             if (v.getId() == R.id.btn1) days = 1;
@@ -111,25 +158,12 @@ public class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.ViewHold
             if (v.getId() == R.id.btn60) days = 60;
             if (v.getId() == R.id.btn90) days = 90;
             if (v.getId() == R.id.btn120) days = 120;
-            dialog.dismiss();
-            showFirmwareDialog(userId,days);
 
-//            String expiryDate=getExpiryDate(days);
-//            HashMap<String, Object> map = new HashMap<>();
-//            map.put("status", "approved");
-//            map.put("response_days", days);
-//            map.put("expiry_date",expiryDate);
-//            reference.child(userId).updateChildren(map);
-//            //Push history
-//            String currentDate=new SimpleDateFormat("dd-MM-yyyy", Locale.getDefault()).format(new Date());
-//            HashMap<String,Object>historyMap=new HashMap<>();
-//            historyMap.put("days",(long)days);
-//            historyMap.put("date",currentDate);
-//            FirebaseDatabase.getInstance().getReference("license_history")
-//                    .child(userId)
-//                    .push()
-//                    .setValue(historyMap);
-//            dialog.dismiss();
+            dialog.dismiss();
+            LicenseRequest request=new LicenseRequest();
+            request.response_days=days;
+            showFirmwareDialog(userId,request);
+            Log.d("TAG","request:-"+request);
         };
 
         btn30.setOnClickListener(listener);
@@ -141,7 +175,8 @@ public class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.ViewHold
         dialog.show();
     }
 
-    private void showFirmwareDialog(String userId, int days) {
+    private void showFirmwareDialog(String userId, LicenseRequest request) {
+        int days =request.response_days;
         Dialog dialog=new Dialog(context);
         dialog.setContentView(R.layout.dialog_firmware);
         dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
@@ -154,6 +189,17 @@ public class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.ViewHold
         CheckBox cb6=dialog.findViewById(R.id.f6);
         CheckBox cb7=dialog.findViewById(R.id.f7);
         Button btnconfirm=dialog.findViewById(R.id.btnConfirm);
+
+        //pre-selected
+        if(request.firmware!=null){
+            if(request.firmware.contains("CB_Apogee_4")) cb1.setChecked(true);
+            if(request.firmware.contains("LC_Receiver_V2.1")) cb2.setChecked(true);
+            if(request.firmware.contains("LC_Controlbox_V2.1")) cb3.setChecked(true);
+            if(request.firmware.contains("Controlbox_V2.4")) cb4.setChecked(true);
+            if(request.firmware.contains("Receiver_3.4")) cb5.setChecked(true);
+            if(request.firmware.contains("TSI_FW")) cb6.setChecked(true);
+            if(request.firmware.contains("AIPL_5")) cb7.setChecked(true);
+        }
 
         btnconfirm.setOnClickListener( v -> {
             ArrayList<String>selectedfirmware=new ArrayList<>();
@@ -178,23 +224,104 @@ public class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.ViewHold
                 return;
             }
 
-            String expiryDate=getExpiryDate(days);
-            HashMap<String, Object> map = new HashMap<>();
-            map.put("status","approved");
-            map.put("response_days",days);
-            map.put("expiry_date",expiryDate);
-            map.put("firmware",selectedfirmware);
-            reference.child(userId).updateChildren(map);
-            //Push history
-            String currentDate=new SimpleDateFormat("dd-MM-yyyy", Locale.getDefault()).format(new Date());
-            HashMap<String,Object>historyMap=new HashMap<>();
-            historyMap.put("days",(long)days);
-            historyMap.put("date",currentDate);
-            historyMap.put("firmware",selectedfirmware);
-            FirebaseDatabase.getInstance().getReference("license_history")
-                    .child(userId)
-                    .push()
-                    .setValue(historyMap);
+            DatabaseReference historyref = FirebaseDatabase.getInstance()
+                    .getReference("license_history")
+                    .child(userId);
+            String currentDate = new SimpleDateFormat("dd-MM-yyyy", Locale.getDefault()).format(new Date());
+
+            if(request.firmware_requested){
+                HashMap<String, Object>map =new HashMap<>();
+                map.put("firmware", selectedfirmware);
+                map.put("firmware_requested", false);
+                reference.child(userId).updateChildren(map);
+
+                historyref.limitToLast(1).addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        for(DataSnapshot data : snapshot.getChildren()){
+                            data.getRef().child("firmware").setValue(selectedfirmware);
+                        }
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+
+                    }
+                });
+            }else {
+                String expiryDate = getExpiryDate(days);
+
+                HashMap<String, Object> map = new HashMap<>();
+                map.put("status", "approved");
+                map.put("response_days", days);
+                map.put("expiry_date", expiryDate);
+                map.put("firmware", selectedfirmware);
+                map.put("firmware_requested", false);
+
+                reference.child(userId).updateChildren(map);
+
+                // push new history
+                HashMap<String, Object> historyMap = new HashMap<>();
+                historyMap.put("days", (long) days);
+                historyMap.put("date", currentDate);
+                historyMap.put("firmware", selectedfirmware);
+                historyref.push().setValue(historyMap);
+
+            }
+
+//            String expiryDate=getExpiryDate(days);
+//            HashMap<String, Object> map = new HashMap<>();
+//            map.put("status","approved");
+//            map.put("response_days",days);
+//            map.put("expiry_date",expiryDate);
+//            ArrayList<String> finalfirmware =new ArrayList<>();
+//            if(request.firmware !=null){
+//                finalfirmware.addAll(request.firmware);
+//            }
+//            for(String fw:selectedfirmware){
+//                if(!finalfirmware.contains(fw)){
+//                    finalfirmware.add(fw);
+//                }
+//            }
+//            map.put("firmware",finalfirmware);
+//            map.put("firmware_requested",false);
+//            reference.child(userId).updateChildren(map);
+//            //Push history
+//            String currentDate=new SimpleDateFormat("dd-MM-yyyy", Locale.getDefault()).format(new Date());
+//            HashMap<String,Object>historyMap=new HashMap<>();
+//            historyMap.put("days",(long)days);
+//            historyMap.put("date",currentDate);
+//            historyMap.put("firmware",selectedfirmware);
+//            DatabaseReference historyref = FirebaseDatabase.getInstance().getReference("license_history")
+//                    .child(userId);
+//                    if(request.firmware_requested){
+//                        historyref.limitToLast(1).addListenerForSingleValueEvent(new ValueEventListener() {
+//                            @Override
+//                            public void onDataChange(@NonNull DataSnapshot snapshot) {
+//                                for (DataSnapshot data:snapshot.getChildren()){
+//                                    ArrayList<String>oldfirmware=new ArrayList<>();
+//                                    LicenseHistory oldhistory=data.getValue(LicenseHistory.class);
+//                                    if(oldhistory!=null && oldhistory.firmware!=null){
+//                                        oldfirmware.addAll(oldhistory.firmware);
+//                                    }
+//                                   for(String fw : selectedfirmware){
+//                                       if(!oldfirmware.contains(fw)){
+//                                           oldfirmware.add(fw);
+//                                       }
+//                                   }
+//                                    data.getRef().child("firmware").setValue(oldfirmware);
+//                                }
+//                            }
+//
+//                            @Override
+//                            public void onCancelled(@NonNull DatabaseError error) {
+//
+//                            }
+//                        });
+//                    }else {
+//                        historyref.push().setValue(historyMap);
+//                    }
+
             dialog.dismiss();
         });
 
@@ -216,20 +343,20 @@ public class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.ViewHold
         LinearLayout lnbutton = dialog.findViewById(R.id.lnbutton);
         RecyclerView historyRecycler = dialog.findViewById(R.id.historyRecycler);
         ArrayList<LicenseHistory> historyList = new ArrayList<>();
-        HistoryAdapter historyAdapter = new HistoryAdapter(context, historyList,userId);
+        HistoryAdapter historyAdapter = new HistoryAdapter(context, historyList,userId,dialog);
         historyRecycler.setLayoutManager(new LinearLayoutManager(context));
         historyRecycler.setAdapter(historyAdapter);
         txtName.setText(request.name);
         txtMobile.setText(request.mobile);
-        if("approved".equals(request.status))
+        if("approved".equals(request.status) || "cancelled".equals(request.status))
         {
             lnbutton.setVisibility(View.GONE);
-            txtexpirydate.setText("Expiry Date:- "+request.expiry_date);
+            txtexpirydate.setText("Till Date:- "+request.expiry_date);
             try{
                 SimpleDateFormat sdf =new SimpleDateFormat("dd-MM-yyyy",Locale.getDefault());
                 Date expiryDate=sdf.parse(request.expiry_date);
                 Date currentdate = new Date();
-                if(expiryDate.getTime() <=currentdate.getTime()){
+                if(expiryDate.getTime() <= currentdate.getTime()){
                     txtexpirydate.setTextColor(Color.RED);
                 }else {
                     txtexpirydate.setTextColor(Color.parseColor("#2E7D32"));
@@ -242,7 +369,14 @@ public class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.ViewHold
         }
         btnApprove.setOnClickListener(v -> {
             dialog.dismiss();
-            showDialog(userId); // days popup
+            if(request.firmware_requested){
+                //direct firmware popup
+                showFirmwareDialog(userId,request);
+                Log.d("TAG","request2:-"+request);
+            }else {
+                showDialog(userId); // days popup
+            }
+
         });
         btnDecline.setOnClickListener(v -> {
             dialog.dismiss();
@@ -253,12 +387,12 @@ public class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.ViewHold
                 .child(userId);
         historyRef.addListenerForSingleValueEvent(
                 new ValueEventListener() {
+                    @SuppressLint("NotifyDataSetChanged")
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
                         historyList.clear();
                         for (DataSnapshot data : snapshot.getChildren()) {
-                            LicenseHistory history =
-                                    data.getValue(LicenseHistory.class);
+                            LicenseHistory history = data.getValue(LicenseHistory.class);
                             if (history != null) {
                                 history.key=data.getKey();
                                 historyList.add(history);
@@ -283,15 +417,15 @@ public class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.ViewHold
 
     public static class  ViewHolder extends RecyclerView.ViewHolder{
         TextView txtName, txtMobile,txtStatusDays;
-        ImageView imgdelete;
+        ImageView imgdeleterequest;
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             txtName = itemView.findViewById(R.id.txtName);
             txtMobile = itemView.findViewById(R.id.txtMobile);
             txtStatusDays = itemView.findViewById(R.id.txtStatusDays);
-            imgdelete = itemView.findViewById(R.id.imgdelete);
+            imgdeleterequest = itemView.findViewById(R.id.imgdeleterequest);
 
-             }
+        }
         }
 
         private String getExpiryDate(int days){

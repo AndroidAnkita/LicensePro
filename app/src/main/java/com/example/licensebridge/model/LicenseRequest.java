@@ -11,6 +11,7 @@ public class LicenseRequest {
     public String request_time;
     public String expiry_date;
     public ArrayList<String> firmware;
+    public boolean firmware_requested;
     public LicenseRequest(){
 
     }

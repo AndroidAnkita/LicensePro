@@ -91,11 +91,21 @@ public class MainActivity extends AppCompatActivity {
                     LicenseRequest request = data.getValue(LicenseRequest.class);
                     if (request != null) {
                         Log.d("STATUS_CHECK", "Status: " + request.status);
+                        if(request.firmware_requested){
+                            request.status = "pending";
+                        }
                             userId.add(data.getKey());
                             requestArrayList.add(request);
                     }
                 }
                 adapter.notifyDataSetChanged();
+                if(requestArrayList.isEmpty()){
+                    binding.txtempty.setVisibility(View.VISIBLE);
+                    binding.recyclerview.setVisibility(View.GONE);
+                }else {
+                    binding.txtempty.setVisibility(View.GONE);
+                    binding.recyclerview.setVisibility(View.VISIBLE);
+                }
             }
             @Override
             public void onCancelled(@NonNull DatabaseError error) {

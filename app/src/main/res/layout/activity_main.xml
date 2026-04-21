@@ -45,6 +45,16 @@
             android:textStyle="bold"/>
     </LinearLayout>
 
+    <TextView
+        android:id="@+id/txtempty"
+        android:text="No License Requests Available"
+        android:textColor="@color/black"
+        android:gravity="center"
+        android:textSize="20dp"
+        android:visibility="gone"
+        android:textStyle="italic"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"/>
 <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
     android:layout_width="match_parent"
     android:id="@+id/swipeRefresh"

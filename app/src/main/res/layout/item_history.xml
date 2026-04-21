@@ -1,68 +1,118 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_margin="6dp"
-    android:orientation="vertical"
-    android:background="@drawable/bg_history_item"
+    android:layout_marginVertical="6dp"
+    android:layout_marginHorizontal="8dp"
+    app:cardCornerRadius="14dp"
+    app:cardElevation="1dp"
+    app:strokeWidth="1dp"
+    app:strokeColor="#F6FAF8F8"
     android:padding="10dp">
 
-
     <LinearLayout
-        android:orientation="horizontal"
+        android:orientation="vertical"
+        android:padding="12dp"
+        android:background="@color/gray"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="match_parent">
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:id="@+id/txtDays"
+                    android:text="30 Days"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:textColor="#4CAF50"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"/>
+
+                <TextView
+                    android:id="@+id/txtStatus"
+                    android:layout_marginStart="8dp"
+                    android:text="Active"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:textColor="@android:color/white"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="3dp"
+                    android:background="@drawable/bg_status_active"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"/>
+
+                <!-- Date -->
+
+
+            </LinearLayout>
+
+
+
+            <TextView
+                android:id="@+id/txtDate"
+                android:textSize="12sp"
+                android:textColor="@color/black"
+                android:text="fghfg"
+                android:layout_marginTop="2dp"
+                android:layout_width="match_parent"
+                android:gravity="right"
+                android:layout_toLeftOf="@+id/imgdeleteHistory"
+                android:layout_height="wrap_content"/>
+
+            <ImageView
+                android:id="@+id/imgdeleteHistory"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:padding="6dp"
+                android:visibility="invisible"
+                android:src="@drawable/outline_delete_24"
+                android:background="@drawable/bg_delete_circle"
+                app:tint="#D32F2F" />
+
+        </RelativeLayout>
+        <View
+            android:layout_marginTop="6dp"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#EEEEEE"/>
+        <!-- Firmware -->
 
         <TextView
-            android:id="@+id/txtDays"
-            android:textSize="14sp"
+            android:id="@+id/txtFirmwareToggle"
+            android:text="Firmware ▼"
+            android:textColor="@color/black"
             android:textStyle="bold"
-            android:textColor="#4CAF50"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="wrap_content"/>
-
-        <TextView
-            android:id="@+id/txtDate"
             android:textSize="13sp"
-            android:textColor="#777"
+            android:layout_marginTop="4dp"
+            android:drawablePadding="4dp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"/>
 
-<!--        <ImageView-->
-<!--            android:id="@+id/imgdeleteHistory"-->
-<!--            android:layout_width="20dp"-->
-<!--            android:src="@drawable/outline_delete_24"-->
-<!--            android:layout_height="20dp"/>-->
+        <!-- Hidden Container -->
+        <com.google.android.flexbox.FlexboxLayout
+            android:id="@+id/firmwareContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            app:flexWrap="wrap"/>
 
+
+
+        <!--    <View-->
+        <!--        android:layout_marginTop="2dp"-->
+        <!--        android:background="#AF000000"-->
+        <!--        android:layout_width="match_parent"-->
+        <!--        android:layout_height="0.5dp"/>-->
     </LinearLayout>
-
-
-    <TextView
-        android:id="@+id/txtFirmwareToggle"
-        android:text="Firmware ▼"
-        android:textColor="@color/black"
-        android:textStyle="bold"
-        android:textSize="13sp"
-        android:layout_marginTop="6dp"
-        android:drawablePadding="4dp"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"/>
-
-    <!-- Hidden Container -->
-    <com.google.android.flexbox.FlexboxLayout
-        android:id="@+id/firmwareContainer"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:visibility="gone"
-        app:flexWrap="wrap"/>
-
-
-
-    <!--    <View-->
-    <!--        android:layout_marginTop="2dp"-->
-    <!--        android:background="#AF000000"-->
-    <!--        android:layout_width="match_parent"-->
-    <!--        android:layout_height="0.5dp"/>-->
-
-</LinearLayout>
+</com.google.android.material.card.MaterialCardView>
